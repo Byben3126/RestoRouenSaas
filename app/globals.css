@@ -123,3 +123,13 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Halos du fond de l'écran tablette (app/tablet) */
+@keyframes tablet-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, 5%, 0) scale(1.1);
+  }
+}

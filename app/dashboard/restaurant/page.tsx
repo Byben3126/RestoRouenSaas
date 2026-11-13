@@ -337,23 +337,23 @@ function GoogleNotLinked({ unsaved, onSearch }: { unsaved: boolean; onSearch: ()
 }
 
 /**
- * Token de la tablette face au client, près de la caisse, affiché en QR code à scanner.
- * L'API n'en garde que le hash : il n'est affiché qu'une fois, juste après sa génération.
+ * Token de la tablette face au client, près de la caisse. Le QR code ouvre l'écran de la tablette
+ * (/tablet?token=…), qui garde le token. L'API n'en garde que le hash : il n'est affiché qu'une fois.
  */
 function TabletTokenCard({ outlet }: { outlet: OutletType }) {
   const { mutate: generate, isPending } = useGenerateTabletToken();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [token, setToken]           = useState<string>();
+  const [link, setLink]             = useState<string>();
   const [copied, setCopied]         = useState(false);
   const outletName = outlet.name || "ce point de vente";
 
   // Le dialog s'ouvre tout de suite : le chargement s'affiche à la place du QR code
   function handleGenerate() {
-    setToken(undefined);
+    setLink(undefined);
     setCopied(false);
     setDialogOpen(true);
     generate(outlet.id, {
-      onSuccess: (data) => setToken(data.token),
+      onSuccess: ({ token }) => setLink(`${window.location.origin}/tablet?token=${encodeURIComponent(token)}`),
       onError: () => {
         setDialogOpen(false);
         toast.error("Une erreur est survenue.");
@@ -362,13 +362,13 @@ function TabletTokenCard({ outlet }: { outlet: OutletType }) {
   }
 
   async function handleCopy() {
-    if (!token) return;
+    if (!link) return;
     try {
-      await navigator.clipboard.writeText(token);
+      await navigator.clipboard.writeText(link);
       setCopied(true);
-      toast.success("Token copié.");
+      toast.success("Lien copié.");
     } catch {
-      toast.error("Copie impossible : sélectionnez le token à la main.");
+      toast.error("Copie impossible.");
     }
   }
 
@@ -412,16 +412,16 @@ function TabletTokenCard({ outlet }: { outlet: OutletType }) {
           <DialogHeader>
             <DialogTitle>QR code de la tablette</DialogTitle>
             <DialogDescription>
-              Scannez ce QR code avec la tablette de « {outletName} ». Il ne sera plus affiché
-              après la fermeture de cette fenêtre.
+              Scannez ce QR code avec l&apos;appareil photo de la tablette de « {outletName} » : il ouvre
+              son écran, déjà connecté. Il ne sera plus affiché après la fermeture de cette fenêtre.
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-center">
             {/* Fond blanc même en mode sombre : un QR code inversé est mal lu par les scanners */}
             <div className="rounded-xl border bg-white p-4">
-              {token ? (
+              {link ? (
                 <QRCodeSVG
-                  value={token}
+                  value={link}
                   size={224}
                   level="M"
                   title="QR code de connexion de la tablette"
@@ -440,12 +440,12 @@ function TabletTokenCard({ outlet }: { outlet: OutletType }) {
           </div>
           <DialogFooter className="sm:justify-between">
             {/* Repli si la tablette ne peut pas scanner */}
-            <Button type="button" variant="outline" onClick={handleCopy} disabled={!token}>
+            <Button type="button" variant="outline" onClick={handleCopy} disabled={!link}>
               {copied ? <Check className="text-emerald-600 dark:text-emerald-400" /> : <Copy />}
-              Copier le token
+              Copier le lien
             </Button>
             <DialogClose asChild>
-              <Button type="button" disabled={!token}>Terminé</Button>
+              <Button type="button" disabled={!link}>Terminé</Button>
             </DialogClose>
           </DialogFooter>
         </DialogContent>
