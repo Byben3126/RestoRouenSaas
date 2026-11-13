@@ -4,17 +4,24 @@ import dynamic from "next/dynamic";
 import { useState, useRef, useCallback, useEffect } from "react";
 import {
   Upload, X, Loader2, FileText, ImagePlus, MapPin, Plus, ChevronDown, ChevronUp, Trash2, BadgeCheck, Search, ArrowUpRight, PlugZap,
+  TabletSmartphone, QrCode, Copy, Check,
 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { isAxiosError } from "axios";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 import type { LatLng } from "@/components/map/center-pin-map";
 import { GooglePlaceSearch, type GooglePlace } from "@/components/map/google-place-search";
 import { useMyRestaurant, useUpdateMyRestaurant } from "@/features/restaurant/hooks";
-import { useOutlets, useCreateOutlet, useUpdateOutlet, useDeleteOutlet } from "@/features/restaurant/outlet-hooks";
+import {
+  useOutlets, useCreateOutlet, useUpdateOutlet, useDeleteOutlet, useGenerateTabletToken,
+} from "@/features/restaurant/outlet-hooks";
 import type { Outlet as OutletType } from "@/features/restaurant/outlet-api";
 import { uploadMedia } from "@/features/media/api";
 import type { components } from "@/types/api.generated";
@@ -329,6 +336,124 @@ function GoogleNotLinked({ unsaved, onSearch }: { unsaved: boolean; onSearch: ()
   );
 }
 
+/**
+ * Token de la tablette face au client, près de la caisse, affiché en QR code à scanner.
+ * L'API n'en garde que le hash : il n'est affiché qu'une fois, juste après sa génération.
+ */
+function TabletTokenCard({ outlet }: { outlet: OutletType }) {
+  const { mutate: generate, isPending } = useGenerateTabletToken();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [token, setToken]           = useState<string>();
+  const [copied, setCopied]         = useState(false);
+  const outletName = outlet.name || "ce point de vente";
+
+  // Le dialog s'ouvre tout de suite : le chargement s'affiche à la place du QR code
+  function handleGenerate() {
+    setToken(undefined);
+    setCopied(false);
+    setDialogOpen(true);
+    generate(outlet.id, {
+      onSuccess: (data) => setToken(data.token),
+      onError: () => {
+        setDialogOpen(false);
+        toast.error("Une erreur est survenue.");
+      },
+    });
+  }
+
+  async function handleCopy() {
+    if (!token) return;
+    try {
+      await navigator.clipboard.writeText(token);
+      setCopied(true);
+      toast.success("Token copié.");
+    } catch {
+      toast.error("Copie impossible : sélectionnez le token à la main.");
+    }
+  }
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3 rounded-[10px] border bg-card py-2 pl-2 pr-2.5">
+        <span
+          aria-hidden
+          className={cn(
+            "flex size-[46px] shrink-0 items-center justify-center rounded-lg ring-1 transition-colors",
+            outlet.hasTabletToken
+              ? "bg-sky-500/10 text-sky-700 ring-sky-500/20 dark:text-sky-400"
+              : "bg-muted/50 text-muted-foreground ring-border",
+          )}
+        >
+          <TabletSmartphone className="size-5" />
+        </span>
+        <div className="grid min-w-0 flex-1 gap-px">
+          <p className="text-[13px] font-medium">
+            {outlet.hasTabletToken ? "Tablette configurée" : "Aucune tablette configurée"}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {outlet.hasTabletToken
+              ? "Générez un nouveau QR code pour connecter une autre tablette."
+              : "Générez un QR code à scanner avec la tablette posée près de la caisse."}
+          </p>
+        </div>
+        <Button type="button" variant="outline" size="xs" onClick={handleGenerate}>
+          <QrCode />
+          {outlet.hasTabletToken ? "Nouveau QR code" : "Générer un QR code"}
+        </Button>
+      </div>
+
+      {/* Fermeture bloquée pendant la génération : le token remplacerait l'ancien sans être affiché */}
+      <Dialog open={dialogOpen} onOpenChange={(o) => { if (!isPending) setDialogOpen(o); }}>
+        <DialogContent
+          className="sm:max-w-md"
+          // Le token ne sera plus affiché : un clic à côté ne doit pas le faire disparaître
+          onInteractOutside={(e) => e.preventDefault()}
+        >
+          <DialogHeader>
+            <DialogTitle>QR code de la tablette</DialogTitle>
+            <DialogDescription>
+              Scannez ce QR code avec la tablette de « {outletName} ». Il ne sera plus affiché
+              après la fermeture de cette fenêtre.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-center">
+            {/* Fond blanc même en mode sombre : un QR code inversé est mal lu par les scanners */}
+            <div className="rounded-xl border bg-white p-4">
+              {token ? (
+                <QRCodeSVG
+                  value={token}
+                  size={224}
+                  level="M"
+                  title="QR code de connexion de la tablette"
+                  className="animate-in fade-in-0 duration-300"
+                />
+              ) : (
+                <div
+                  role="status"
+                  className="flex size-[224px] flex-col items-center justify-center gap-2 text-sm text-neutral-500"
+                >
+                  <Loader2 className="size-6 animate-spin" />
+                  Génération du QR code…
+                </div>
+              )}
+            </div>
+          </div>
+          <DialogFooter className="sm:justify-between">
+            {/* Repli si la tablette ne peut pas scanner */}
+            <Button type="button" variant="outline" onClick={handleCopy} disabled={!token}>
+              {copied ? <Check className="text-emerald-600 dark:text-emerald-400" /> : <Copy />}
+              Copier le token
+            </Button>
+            <DialogClose asChild>
+              <Button type="button" disabled={!token}>Terminé</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
 const LAST_OUTLET_MESSAGE = "Votre restaurant doit garder au moins un point de vente.";
 
 function OutletCard({
@@ -500,6 +625,11 @@ function OutletCard({
               {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Enregistrer
             </Button>
+          </div>
+          {/* Action immédiate, hors du bouton Enregistrer */}
+          <div className="space-y-1.5 border-t pt-3">
+            <Label className="text-xs text-muted-foreground">Tablette</Label>
+            <TabletTokenCard outlet={outlet} />
           </div>
         </div>
       )}

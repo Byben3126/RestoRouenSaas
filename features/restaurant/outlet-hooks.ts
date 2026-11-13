@@ -5,6 +5,7 @@ import {
   createOutlet,
   updateOutlet,
   deleteOutlet,
+  generateTabletToken,
   type CreateOutletPayload,
   type UpdateOutletPayload,
 } from './outlet-api';
@@ -36,6 +37,15 @@ export function useDeleteOutlet() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteOutlet(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+export function useGenerateTabletToken() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => generateTabletToken(id),
+    // Rafraîchit hasTabletToken
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }

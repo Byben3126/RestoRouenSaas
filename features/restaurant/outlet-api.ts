@@ -39,3 +39,12 @@ export async function updateOutlet(id: string, payload: UpdateOutletPayload): Pr
 export async function deleteOutlet(id: string): Promise<void> {
   await apiClient.delete(`${BASE}/${id}`);
 }
+
+/** Réponse non décrite dans le Swagger de l'API (pas de @ApiCreatedResponse sur la route). */
+export type TabletToken = { token: string };
+
+/** Remplace le token de la tablette : l'API ne garde que son hash, il n'est renvoyé qu'ici. */
+export async function generateTabletToken(id: string): Promise<TabletToken> {
+  const { data } = await apiClient.post<TabletToken>(`${BASE}/${id}/tablet-token`);
+  return data;
+}
