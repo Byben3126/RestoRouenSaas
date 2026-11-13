@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState, useRef, useCallback, useEffect } from "react";
 import {
   Upload, X, Loader2, FileText, ImagePlus, MapPin, Plus, ChevronDown, ChevronUp, Trash2, BadgeCheck, Search, ArrowUpRight, PlugZap,
-  TabletSmartphone, QrCode, Copy, Check,
+  TabletSmartphone, QrCode, Copy, Check, TriangleAlert, RotateCw,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
@@ -344,20 +344,19 @@ function TabletTokenCard({ outlet }: { outlet: OutletType }) {
   const { mutate: generate, isPending } = useGenerateTabletToken();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [link, setLink]             = useState<string>();
+  const [error, setError]           = useState<string>();
   const [copied, setCopied]         = useState(false);
   const outletName = outlet.name || "ce point de vente";
 
-  // Le dialog s'ouvre tout de suite : le chargement s'affiche à la place du QR code
+  // Le dialog s'ouvre tout de suite : chargement puis erreur éventuelle s'affichent à la place du QR code
   function handleGenerate() {
     setLink(undefined);
+    setError(undefined);
     setCopied(false);
     setDialogOpen(true);
     generate(outlet.id, {
       onSuccess: ({ token }) => setLink(`${window.location.origin}/tablet?token=${encodeURIComponent(token)}`),
-      onError: () => {
-        setDialogOpen(false);
-        toast.error("Une erreur est survenue.");
-      },
+      onError: (err) => setError(describeApiError(err)),
     });
   }
 
@@ -427,6 +426,15 @@ function TabletTokenCard({ outlet }: { outlet: OutletType }) {
                   title="QR code de connexion de la tablette"
                   className="animate-in fade-in-0 duration-300"
                 />
+              ) : error ? (
+                <div
+                  role="alert"
+                  className="flex size-[224px] flex-col items-center justify-center gap-2 px-2 text-center text-sm text-neutral-600"
+                >
+                  <TriangleAlert className="size-6 text-red-500" />
+                  <p className="font-medium text-neutral-900">Le QR code n&apos;a pas pu être généré.</p>
+                  <p className="text-xs break-words text-neutral-500">{error}</p>
+                </div>
               ) : (
                 <div
                   role="status"
@@ -439,19 +447,34 @@ function TabletTokenCard({ outlet }: { outlet: OutletType }) {
             </div>
           </div>
           <DialogFooter className="sm:justify-between">
-            {/* Repli si la tablette ne peut pas scanner */}
-            <Button type="button" variant="outline" onClick={handleCopy} disabled={!link}>
-              {copied ? <Check className="text-emerald-600 dark:text-emerald-400" /> : <Copy />}
-              Copier le lien
-            </Button>
+            {error ? (
+              <Button type="button" variant="outline" onClick={handleGenerate}>
+                <RotateCw />
+                Réessayer
+              </Button>
+            ) : (
+              // Repli si la tablette ne peut pas scanner
+              <Button type="button" variant="outline" onClick={handleCopy} disabled={!link}>
+                {copied ? <Check className="text-emerald-600 dark:text-emerald-400" /> : <Copy />}
+                Copier le lien
+              </Button>
+            )}
             <DialogClose asChild>
-              <Button type="button" disabled={!link}>Terminé</Button>
+              <Button type="button" disabled={isPending}>{error ? "Fermer" : "Terminé"}</Button>
             </DialogClose>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
   );
+}
+
+/** Code HTTP et message renvoyés par l'API, pour comprendre un échec sans ouvrir la console */
+function describeApiError(err: unknown): string {
+  if (!isAxiosError(err)) return "Une erreur est survenue.";
+  if (!err.response) return "L'API ne répond pas.";
+  const message = (err.response.data as { message?: unknown } | undefined)?.message;
+  return `Erreur ${err.response.status}${typeof message === "string" ? ` : ${message}` : ""}`;
 }
 
 const LAST_OUTLET_MESSAGE = "Votre restaurant doit garder au moins un point de vente.";
