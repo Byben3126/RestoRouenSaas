@@ -55,7 +55,8 @@ export default function CenterPinMap({
   }
 
   return (
-    <div className="relative w-full h-full">
+    // isolate : les z-index de Leaflet (400 à 1000) restent sous les popups et menus de la page
+    <div className="relative isolate w-full h-full">
 
       {/* Leaflet map */}
       <MapContainer
