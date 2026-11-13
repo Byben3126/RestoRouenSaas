@@ -6,6 +6,7 @@ import {
   Upload, X, Loader2, FileText, ImagePlus, MapPin, Plus, ChevronDown, ChevronUp, Trash2, BadgeCheck, Search, ArrowUpRight,
 } from "lucide-react";
 import { toast } from "sonner";
+import { isAxiosError } from "axios";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -328,7 +329,18 @@ function GoogleNotLinked({ unsaved, onSearch }: { unsaved: boolean; onSearch: ()
   );
 }
 
-function OutletCard({ outlet, defaultOpen = false }: { outlet: OutletType; defaultOpen?: boolean }) {
+const LAST_OUTLET_MESSAGE = "Votre restaurant doit garder au moins un point de vente.";
+
+function OutletCard({
+  outlet,
+  defaultOpen = false,
+  canDelete,
+}: {
+  outlet: OutletType;
+  defaultOpen?: boolean;
+  /** Faux pour le dernier point de vente : l'API refuse aussi sa suppression (409). */
+  canDelete: boolean;
+}) {
   const { mutate: update, isPending: isSaving } = useUpdateOutlet();
   const { mutate: remove, isPending: isDeleting } = useDeleteOutlet();
 
@@ -398,9 +410,17 @@ function OutletCard({ outlet, defaultOpen = false }: { outlet: OutletType; defau
         </div>
         <button
           type="button"
-          onClick={() => remove(outlet.id, { onSuccess: () => toast.success("Point de vente supprimé.") })}
-          disabled={isDeleting}
-          className="text-muted-foreground hover:text-red-500 transition-colors p-1 disabled:opacity-40"
+          onClick={() =>
+            remove(outlet.id, {
+              onSuccess: () => toast.success("Point de vente supprimé."),
+              onError: (err) =>
+                toast.error(isAxiosError(err) && err.response?.status === 409 ? LAST_OUTLET_MESSAGE : "Une erreur est survenue."),
+            })
+          }
+          disabled={isDeleting || !canDelete}
+          title={canDelete ? "Supprimer ce point de vente" : LAST_OUTLET_MESSAGE}
+          aria-label={canDelete ? "Supprimer ce point de vente" : LAST_OUTLET_MESSAGE}
+          className="text-muted-foreground hover:text-red-500 transition-colors p-1 disabled:opacity-40 disabled:hover:text-muted-foreground disabled:cursor-not-allowed"
         >
           {isDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
         </button>
@@ -601,7 +621,12 @@ export default function RestaurantPage() {
               </div>
             ) : (
               outlets.map((outlet) => (
-                <OutletCard key={outlet.id} outlet={outlet} defaultOpen={outlet.id === createdOutletId} />
+                <OutletCard
+                  key={outlet.id}
+                  outlet={outlet}
+                  defaultOpen={outlet.id === createdOutletId}
+                  canDelete={outlets.length > 1}
+                />
               ))
             )}
 
