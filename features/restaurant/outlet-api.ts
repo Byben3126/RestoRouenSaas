@@ -2,7 +2,7 @@ import { apiClient } from '@/lib/api-client';
 import { reverseGeocode } from '@/lib/geocoding';
 import type { components } from '@/types/api.generated';
 
-export type Outlet = components['schemas']['OutletDto'];
+export type Outlet = components['schemas']['OwnerOutletDto'];
 export type CreateOutletPayload = components['schemas']['CreateOutletDto'];
 /**
  * placeId null = établissement absent de Google : l'API efface le lien et ne le recherche plus.

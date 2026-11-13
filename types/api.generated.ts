@@ -164,6 +164,22 @@ export interface paths {
         patch: operations["OutletController_updateOutlet"];
         trace?: never;
     };
+    "/restaurant/me/outlets/{id}/tablet-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OutletController_generateTabletToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/me/restaurants": {
         parameters: {
             query?: never;
@@ -244,38 +260,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/google/places/autocomplete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GooglePlacesController_autocomplete"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/google/places/{placeId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["GooglePlacesController_getPlace"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/customers": {
         parameters: {
             query?: never;
@@ -286,6 +270,22 @@ export interface paths {
         get: operations["CustomerController_getRestaurantCustomers"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/customers/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomerController_scanCustomer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -798,6 +798,118 @@ export interface paths {
         get: operations["UserWalletController_getPass"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/google/places/autocomplete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GoogleController_autocomplete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/google/places/{placeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GoogleController_getPlace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/google/places/{placeId}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GoogleController_getPlaceDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hubrize/oauth/callback/{outletId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HubriseController_oauthCallback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hubrize/order/{outletId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["HubriseController_receiveOrderEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrderController_claimPointsByEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/orders/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UserOrderController_claimPoints"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3233,7 +3345,7 @@ export interface components {
             isActive: boolean;
             isRestaurantOwner: boolean;
             stripeCustomerId?: string;
-            role?: string;
+            roles: string[];
         };
         EnrichmentStatusDto: {
             needsEnrichment: boolean;
@@ -3360,6 +3472,22 @@ export interface components {
             page: number;
             limit: number;
         };
+        OwnerOutletDto: {
+            id: string;
+            name: string;
+            latitude?: number;
+            longitude?: number;
+            formattedAddress?: string;
+            placeId?: string;
+            googleMyBusinessLink?: string;
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            isHubriseConnected: boolean;
+            hasTabletToken: boolean;
+        };
         CreateOutletDto: {
             name: string;
             latitude?: number;
@@ -3399,23 +3527,6 @@ export interface components {
             /** @enum {string} */
             plan: "starter" | "growth" | "pro";
         };
-        TextMatchDto: {
-            startOffset: number;
-            endOffset: number;
-        };
-        PlaceSuggestionDto: {
-            placeId: string;
-            mainText: string;
-            mainTextMatches: components["schemas"]["TextMatchDto"][];
-            secondaryText?: string;
-        };
-        PlaceDetailsDto: {
-            placeId: string;
-            name: string;
-            formattedAddress?: string;
-            latitude?: number;
-            longitude?: number;
-        };
         CustomerDto: {
             id: string;
             points: number;
@@ -3435,6 +3546,9 @@ export interface components {
             total: number;
             page: number;
             limit: number;
+        };
+        ScanCustomerDto: {
+            linkCode: string;
         };
         AddCustomerPointsDto: {
             amount: number;
@@ -3691,6 +3805,14 @@ export interface components {
         UpdateRestaurantNotificationSettingDto: {
             enabled: boolean;
         };
+        ClaimPointsByEmailDto: {
+            /** Format: email */
+            email: string;
+            token: string;
+        };
+        ClaimPointsDto: {
+            token: string;
+        };
         SignUpDto: {
             firstName: string;
             lastName: string;
@@ -3869,6 +3991,13 @@ export interface operations {
                     "application/json": components["schemas"]["RestaurantDto"];
                 };
             };
+            /** @description Missing the restaurateur role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     RestaurantController_getMyRestaurant: {
@@ -3996,7 +4125,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OutletDto"][];
+                    "application/json": components["schemas"]["OwnerOutletDto"][];
                 };
             };
         };
@@ -4019,7 +4148,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OutletDto"];
+                    "application/json": components["schemas"]["OwnerOutletDto"];
                 };
             };
         };
@@ -4036,6 +4165,13 @@ export interface operations {
         requestBody?: never;
         responses: {
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The restaurant must keep at least one active outlet */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4063,8 +4199,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OutletDto"];
+                    "application/json": components["schemas"]["OwnerOutletDto"];
                 };
+            };
+        };
+    };
+    OutletController_generateTabletToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4171,53 +4326,6 @@ export interface operations {
             };
         };
     };
-    GooglePlacesController_autocomplete: {
-        parameters: {
-            query: {
-                input: string;
-                sessionToken?: string;
-                latitude?: number;
-                longitude?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaceSuggestionDto"][];
-                };
-            };
-        };
-    };
-    GooglePlacesController_getPlace: {
-        parameters: {
-            query?: {
-                sessionToken?: string;
-            };
-            header?: never;
-            path: {
-                placeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaceDetailsDto"];
-                };
-            };
-        };
-    };
     CustomerController_getRestaurantCustomers: {
         parameters: {
             query?: {
@@ -4239,6 +4347,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedCustomersDto"];
+                };
+            };
+        };
+    };
+    CustomerController_scanCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScanCustomerDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDto"];
                 };
             };
         };
@@ -5021,6 +5152,151 @@ export interface operations {
                 content: {
                     "application/vnd.apple.pkpass": string;
                 };
+            };
+        };
+    };
+    GoogleController_autocomplete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    GoogleController_getPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                placeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    GoogleController_getPlaceDetails: {
+        parameters: {
+            query: {
+                language: string;
+            };
+            header?: never;
+            path: {
+                placeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    HubriseController_oauthCallback: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path: {
+                outletId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HubriseController_receiveOrderEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                outletId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderController_claimPointsByEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimPointsByEmailDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UserOrderController_claimPoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimPointsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

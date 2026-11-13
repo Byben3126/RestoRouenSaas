@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState, useRef, useCallback, useEffect } from "react";
 import {
-  Upload, X, Loader2, FileText, ImagePlus, MapPin, Plus, ChevronDown, ChevronUp, Trash2, BadgeCheck, Search, ArrowUpRight,
+  Upload, X, Loader2, FileText, ImagePlus, MapPin, Plus, ChevronDown, ChevronUp, Trash2, BadgeCheck, Search, ArrowUpRight, PlugZap,
 } from "lucide-react";
 import { toast } from "sonner";
 import { isAxiosError } from "axios";
@@ -397,10 +397,19 @@ function OutletCard({
             {outlet.placeId && (
               <span
                 title="Relié à Google Maps"
-                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400"
               >
-                <BadgeCheck className="size-3" />
+                <BadgeCheck className="size-3.5" />
                 Google
+              </span>
+            )}
+            {outlet.isHubriseConnected && (
+              <span
+                title="Connecté à la caisse via HubRise"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-400"
+              >
+                <PlugZap className="size-3.5" />
+                Caisse
               </span>
             )}
           </div>
