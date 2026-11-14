@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Loader2, MapPin, Search, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { randomUUID } from "@/lib/uuid";
 import { Input } from "@/components/ui/input";
 import { fetchGooglePlace, searchGooglePlaces, type PlaceSuggestion } from "@/features/restaurant/google-places-api";
 import type { LatLng } from "./center-pin-map";
@@ -87,7 +88,7 @@ export function GooglePlaceSearch({ onSelect, onNotListed, near, autoFocus }: Go
     setOpen(true);
     timer.current = setTimeout(async () => {
       try {
-        session.current ??= crypto.randomUUID();
+        session.current ??= randomUUID();
         const center = initialNear.current;
         const suggestions = await searchGooglePlaces({
           input,

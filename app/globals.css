@@ -46,6 +46,16 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
+/* Charte Resto Rouen, relevée sur la présentation de l'app (écrans côté client : tablette) */
+@theme {
+  --color-brand-cream: #efe9d3;
+  --color-brand-sand: #dbd3b7;
+  --color-brand-wine: #97344c;
+  --color-brand-ink: #1e1916;
+  --color-brand-vanilla: #f6e5bf;
+  --color-brand-sun: #ffe851;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -124,8 +134,8 @@
   }
 }
 
-/* Halos du fond de l'écran tablette (app/tablet) */
-@keyframes tablet-drift {
+/* Halos de WarmBackground (récupération des points) */
+@keyframes warm-drift {
   from {
     transform: translate3d(0, 0, 0) scale(1);
   }

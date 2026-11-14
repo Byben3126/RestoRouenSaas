@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { isAxiosError } from "axios";
 
 import { cn } from "@/lib/utils";
+import { copyText } from "@/lib/clipboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -360,10 +361,10 @@ function TabletTokenCard({ outlet }: { outlet: OutletType }) {
     });
   }
 
-  async function handleCopy() {
+  async function handleCopy(event: React.MouseEvent<HTMLButtonElement>) {
     if (!link) return;
     try {
-      await navigator.clipboard.writeText(link);
+      await copyText(link, event.currentTarget.closest<HTMLElement>("[role=dialog]") ?? undefined);
       setCopied(true);
       toast.success("Lien copié.");
     } catch {
