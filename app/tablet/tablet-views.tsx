@@ -1,9 +1,14 @@
+import Image from "next/image";
 import { memo } from "react";
 import { Gift, RotateCw, ScanQrCode, ShoppingBag, Sparkle, TabletSmartphone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 
 import { Flower, HandUnderline } from "@/components/brand/doodles";
 import { cn } from "@/lib/utils";
+import appIcon from "./assets/app-icon.png";
+import appScreenshot from "./assets/app-screenshot.webp";
+import badgeAppStore from "./assets/badge-app-store.png";
+import badgeGooglePlay from "./assets/badge-google-play.png";
 import { formatRemaining, NEW_ORDER_MS, type TabletOrder } from "./order-queue";
 import type { TabletStatus } from "./use-tablet-socket";
 
@@ -41,46 +46,125 @@ const STEPS = [
   { icon: Gift,        title: "Profitez",  text: "Échangez vos points contre des cadeaux dans l'app." },
 ];
 
+// Images seulement, pas des liens : touchées, elles ouvriraient le store sur la tablette elle-même
+const STORE_BADGES = [
+  { src: badgeAppStore,   alt: "Télécharger dans l'App Store" },
+  { src: badgeGooglePlay, alt: "Disponible sur Google Play" },
+];
+
 export function IdleView() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-[7vh] px-10 py-[5vh] text-center">
-      <div className="flex flex-col items-center animate-in fade-in-0 slide-in-from-bottom-3 duration-700">
-        <Wordmark />
-        <h1 className={`${TITLE} mt-[3vh] text-[clamp(3rem,6.2vw,5.5rem)]`}>
-          Vos points fidélité,
-          <br />
-          <Underlined>en un scan</Underlined>
-        </h1>
-        <p className="mt-[max(6vh,3rem)] max-w-2xl text-pretty text-[clamp(1.125rem,1.9vw,1.5rem)] text-brand-ink/75">
-          À chaque commande, cumulez des points et échangez-les contre des cadeaux.
-        </p>
+    <div className="flex flex-1 items-center justify-center gap-[6vw] px-[6vw] py-[5vh] portrait:flex-col portrait:gap-[4vh]">
+      <div className="flex min-w-0 max-w-2xl flex-col items-start portrait:items-center portrait:text-center">
+        <div className="flex flex-col items-start animate-in fade-in-0 slide-in-from-bottom-3 duration-700 portrait:items-center">
+          <Wordmark />
+          <h1 className={`${TITLE} mt-[3vh] text-[clamp(2.75rem,4.6vw,5rem)] portrait:text-[clamp(2.75rem,7.5vw,5rem)]`}>
+            Vos points fidélité,
+            <br />
+            <Underlined>en un scan</Underlined>
+          </h1>
+        </div>
+
+        <ol className="mt-[max(5vh,2.5rem)] flex flex-col gap-[2.5vh] text-left [--step:clamp(3.25rem,min(5vw,8vh),4.5rem)]">
+          {STEPS.map(({ icon: Icon, title, text }, i) => (
+            <li
+              key={title}
+              className="relative flex items-start gap-5 animate-in fade-in-0 slide-in-from-bottom-4 fill-mode-both duration-700"
+              style={{ animationDelay: `${200 + i * 150}ms` }}
+            >
+              {i < STEPS.length - 1 && (
+                <span
+                  aria-hidden
+                  className="absolute left-[calc(var(--step)/2_-_1px)] top-(--step) h-[calc(100%_-_var(--step)_+_2.5vh)] border-l-2 border-dashed border-brand-sand"
+                />
+              )}
+              <span className="relative flex size-(--step) shrink-0 items-center justify-center rounded-full bg-brand-wine text-brand-vanilla">
+                <Icon className="size-[42%]" strokeWidth={1.5} />
+                {i === STEPS.length - 1 && (
+                  <Sparkle className="absolute right-[12%] top-[10%] size-[20%] fill-brand-sun text-brand-sun" />
+                )}
+              </span>
+              <span className="flex min-h-(--step) flex-col justify-center">
+                <h2 className="text-[clamp(1.25rem,2vw,1.625rem)] font-bold leading-tight text-brand-ink">{title}</h2>
+                <p className="mt-0.5 text-pretty text-[clamp(1rem,1.4vw,1.2rem)] leading-snug text-brand-ink/70">{text}</p>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <div
+          className="mt-[max(5vh,2.5rem)] flex flex-col items-start animate-in fade-in-0 slide-in-from-bottom-4 fill-mode-both duration-700 portrait:items-center"
+          style={{ animationDelay: "700ms" }}
+        >
+          <div className="flex items-center gap-4 text-left">
+            <Image
+              src={appIcon}
+              alt=""
+              className="size-[clamp(3.5rem,5.5vw,4.5rem)] rounded-[22%] shadow-[0_10px_24px_-12px_rgb(30_25_22/0.6)]"
+            />
+            <div>
+              <p className="text-[clamp(1.25rem,2vw,1.625rem)] font-bold leading-tight text-brand-ink">
+                Téléchargez l&apos;app
+              </p>
+              <p className="text-[clamp(1rem,1.4vw,1.2rem)] text-brand-ink/70">Gratuite sur iPhone et Android</p>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3 portrait:justify-center">
+            {STORE_BADGES.map(({ src, alt }) => (
+              <Image key={alt} src={src} alt={alt} className="h-[clamp(3.25rem,5vw,4.25rem)] w-auto" />
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* Cercles reliés en pointillés, comme les étapes de la présentation */}
-      <ol className="relative grid w-full max-w-5xl grid-cols-3 gap-8 [--circle:clamp(6rem,min(9.5vw,16vh),9.5rem)]">
-        <span
-          aria-hidden
-          className="absolute inset-x-[16.67%] top-[calc(var(--circle)/2)] border-t-2 border-dashed border-brand-sand"
-        />
-        {STEPS.map(({ icon: Icon, title, text }, i) => (
-          <li
-            key={title}
-            className="relative flex flex-col items-center animate-in fade-in-0 slide-in-from-bottom-4 fill-mode-both duration-700"
-            style={{ animationDelay: `${200 + i * 150}ms` }}
-          >
-            <span className="relative flex size-(--circle) items-center justify-center rounded-full bg-brand-wine text-brand-vanilla">
-              <Icon className="size-[38%]" strokeWidth={1.5} />
-              {i === STEPS.length - 1 && (
-                <Sparkle className="absolute right-[15%] top-[13%] size-[17%] fill-brand-sun text-brand-sun" />
-              )}
-            </span>
-            <h2 className="mt-[3vh] text-[clamp(1.375rem,2.3vw,1.875rem)] font-bold text-brand-ink">{title}</h2>
-            <p className="mt-2 max-w-[18rem] text-pretty text-[clamp(1rem,1.5vw,1.25rem)] leading-snug text-brand-ink/70">
-              {text}
-            </p>
-          </li>
-        ))}
-      </ol>
+      <AppShowcase />
+    </div>
+  );
+}
+
+/** Téléphone posé sur la fleur, comme dans la présentation de l'app */
+function AppShowcase() {
+  return (
+    <div
+      aria-hidden
+      className="relative grid h-(--phone) w-[calc(var(--phone)*0.92)] shrink-0 place-items-center [--phone:min(72dvh,40vw)] portrait:[--phone:min(38dvh,64vw)] animate-in fade-in-0 zoom-in-95 duration-700"
+    >
+      <Flower className="absolute size-[calc(var(--phone)*0.92)] text-brand-wine motion-safe:animate-[spin_60s_linear_infinite]" />
+
+      {/* Largeur : l'écran garde les proportions de la capture */}
+      <div className="relative h-full w-[calc(var(--phone)*0.476)] -rotate-[4deg] rounded-[calc(var(--phone)*0.07)] bg-brand-ink p-[calc(var(--phone)*0.013)] shadow-[0_40px_70px_-30px_rgb(30_25_22/0.6)]">
+        <div className="relative h-full overflow-hidden rounded-[calc(var(--phone)*0.058)] bg-white">
+          <Image src={appScreenshot} alt="" sizes="20vw" className="size-full object-cover object-top" />
+          <span className="absolute left-1/2 top-[1.3%] h-[4.3%] w-[32%] -translate-x-1/2 rounded-full bg-black" />
+        </div>
+      </div>
+
+      <span
+        className="absolute -left-[8%] top-[40%] flex -rotate-6 items-center gap-2 whitespace-nowrap rounded-full bg-brand-sun px-4 py-2 text-[clamp(1rem,1.5vw,1.25rem)] font-semibold text-brand-ink shadow-md animate-in fade-in-0 zoom-in-50 fill-mode-both duration-500"
+        style={{ animationDelay: "900ms" }}
+      >
+        <Sparkle className="size-5 fill-current" />1 € = 1 point
+      </span>
+
+      {/* Notification de l'app */}
+      <div
+        className="absolute -right-[8%] bottom-[12%] flex w-[clamp(16rem,26vw,20rem)] items-center gap-3 rounded-[1.25rem] bg-white/95 p-3 text-left shadow-[0_20px_40px_-20px_rgb(30_25_22/0.5)] animate-in fade-in-0 slide-in-from-right-4 fill-mode-both duration-500"
+        style={{ animationDelay: "1100ms" }}
+      >
+        <Image src={appIcon} alt="" className="size-12 shrink-0 rounded-[22%]" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2 text-xs text-brand-ink/50">
+            <span className="font-medium uppercase tracking-wide">Resto Rouen</span>
+            <span className="shrink-0">maintenant</span>
+          </div>
+          <p className="mt-0.5 text-[clamp(0.9375rem,1.3vw,1.0625rem)] font-semibold leading-tight text-brand-ink">
+            Points récupérés
+          </p>
+          <p className="text-pretty text-[clamp(0.8125rem,1.1vw,0.9375rem)] leading-snug text-brand-ink/70">
+            +12 points pour la commande n°&nbsp;42
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
