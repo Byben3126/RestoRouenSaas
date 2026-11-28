@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useMutation } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { ArrowRight, Check, Clock, Download, Loader2, Mail } from "lucide-react";
+import { ArrowRight, Check, Clock, Download, Loader2, Mail, Smartphone } from "lucide-react";
 
 import { claimPointsByEmail } from "@/features/orders/claim-api";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,7 @@ export function ClaimFlow({ token, points, expiresAt, platform, stores, androidP
 }) {
   const [email, setEmail]           = useState("");
   const [appMissing, setAppMissing] = useState(appMissingAtLoad);
+  const appInstalled = useAppInstalled();
   const claim = useMutation({ mutationFn: claimPointsByEmail });
 
   function openApp() {
@@ -129,16 +130,44 @@ export function ClaimFlow({ token, points, expiresAt, platform, stores, androidP
             </p>
           </div>
         )}
-        <button
-          type="button"
-          onClick={openApp}
-          className="px-4 py-3 text-base font-medium text-brand-ink underline underline-offset-4 active:opacity-60"
-        >
-          J&apos;ai déjà l&apos;app Resto Rouen&nbsp;?
-        </button>
+        {appInstalled ? (
+          <button
+            type="button"
+            onClick={openApp}
+            className="flex h-13 w-full items-center justify-center gap-2 rounded-xl border border-brand-ink/10 bg-white text-base font-semibold text-brand-ink transition active:scale-[0.98]"
+          >
+            <Smartphone className="size-5" />
+            Ouvrir l&apos;app Resto Rouen
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={openApp}
+            className="px-4 py-3 text-base font-medium text-brand-ink underline underline-offset-4 active:opacity-60"
+          >
+            J&apos;ai déjà l&apos;app Resto Rouen&nbsp;?
+          </button>
+        )}
       </div>
     </>
   );
+}
+
+type RelatedAppsNavigator = Navigator & { getInstalledRelatedApps?: () => Promise<{ platform: string; id?: string }[]> };
+
+/**
+ * L'app est-elle installée ? Seul Chrome Android sait répondre (manifeste claim/manifest.webmanifest
+ * et asset_statements dans l'app) ; ailleurs, toujours false. Une réponse vide ne prouve pas l'absence
+ * de l'app (asset_statements manquant, autre navigateur…) : on ne s'en sert que pour proposer de l'ouvrir.
+ */
+function useAppInstalled() {
+  const [installed, setInstalled] = useState(false);
+  useEffect(() => {
+    (navigator as RelatedAppsNavigator).getInstalledRelatedApps?.()
+      .then((apps) => setInstalled(apps.length > 0))
+      .catch(() => {});
+  }, []);
+  return installed;
 }
 
 /** Points mis de côté : on pousse le téléchargement de l'app */

@@ -9,10 +9,31 @@ import appIcon from "../tablet/assets/app-icon.png";
 import { PosterComet, PosterSpiral } from "../tablet/poster-shapes";
 import { ClaimFlow, type Platform } from "./claim-flow";
 
-export const metadata: Metadata = {
-  title: "Récupérer mes points",
-  robots: { index: false },
-};
+type ClaimSearchParams = { token?: string | string[]; points?: string | string[]; app?: string | string[] };
+
+/**
+ * - Smart App Banner (Safari iOS) : bandeau « Ouvrir » si l'app est installée, sinon lien vers l'App Store.
+ *   app-argument : l'URL de la page, transmise à l'app qui l'ouvre (comme un Universal Link).
+ * - Manifeste (related_applications) : permet à Chrome Android de dire si l'app est installée (voir claim-flow).
+ */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<ClaimSearchParams> }): Promise<Metadata> {
+  const appStoreId = process.env.APP_STORE_URL?.match(/\/id(\d+)/)?.[1];
+  let appArgument: string | undefined;
+  if (appStoreId) {
+    const host  = (await headers()).get("host");
+    const query = new URLSearchParams(
+      Object.entries(await searchParams).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+    );
+    if (host) appArgument = `https://${host}/claim?${query}`;
+  }
+
+  return {
+    title: "Récupérer mes points",
+    robots: { index: false },
+    manifest: process.env.ANDROID_PACKAGE ? "/claim/manifest.webmanifest" : undefined,
+    itunes: appStoreId ? { appId: appStoreId, appArgument } : undefined,
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#efe9d3",
@@ -24,7 +45,7 @@ export const viewport: Viewport = {
  * l'app directement et cette page ne s'affiche pas (voir app/.well-known).
  */
 export default async function ClaimPage({ searchParams }: {
-  searchParams: Promise<{ token?: string | string[]; points?: string | string[]; app?: string | string[] }>;
+  searchParams: Promise<ClaimSearchParams>;
 }) {
   const params = await searchParams;
   const token  = typeof params.token === "string" ? params.token : undefined;
