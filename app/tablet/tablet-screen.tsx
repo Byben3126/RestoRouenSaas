@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 
 import { CreamBackground } from "@/components/brand/cream-background";
 import { addOrder, type TabletOrder } from "./order-queue";
-import { IdleView, OrderView, SetupMessage, StatusPill } from "./tablet-views";
+import { IdleView } from "./idle-view";
+import { OrderView } from "./order-view";
+import { SetupMessage, StatusPill } from "./tablet-views";
 import { useTabletSocket, useTabletToken } from "./use-tablet-socket";
 
 /**
