@@ -15,6 +15,13 @@ export type OrderCompletedPayload = {
   ref?: string;
 };
 
+/** Événement `outlet` reçu à la connexion : le point de vente de la tablette (TabletOutletPayload de l'API) */
+export type TabletOutletPayload = {
+  /** Enseigne affichée sur le ticket */
+  restaurantName: string;
+  outletName: string;
+};
+
 export type TabletStatus = "connecting" | "connected" | "reconnecting" | "rejected";
 
 function readTabletToken(): string | null {
@@ -54,6 +61,7 @@ export function useTabletToken(): string | null {
 /** Connexion au namespace /tablet de l'API, authentifiée par le token de la tablette */
 export function useTabletSocket(token: string | null, onOrder: (order: OrderCompletedPayload) => void) {
   const [status, setStatus] = useState<TabletStatus>("connecting");
+  const [outlet, setOutlet] = useState<TabletOutletPayload>();
   const handleOrder = useEffectEvent(onOrder);
 
   useEffect(() => {
@@ -66,6 +74,7 @@ export function useTabletSocket(token: string | null, onOrder: (order: OrderComp
       // Le serveur ne coupe lui-même que les tablettes au token refusé, et socket.io ne s'y reconnecte pas
       setStatus(reason === "io server disconnect" ? "rejected" : "reconnecting");
     });
+    socket.on("outlet", setOutlet);
     socket.on("order.completed", (order: OrderCompletedPayload) => handleOrder(order));
 
     return () => {
@@ -73,5 +82,5 @@ export function useTabletSocket(token: string | null, onOrder: (order: OrderComp
     };
   }, [token]);
 
-  return status;
+  return { status, outlet };
 }

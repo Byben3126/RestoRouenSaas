@@ -18,11 +18,13 @@ const STEPS: PosterStep[] = [
   { label: <>Profiter de cadeaux<br />et promotions.</>, icon: rewardIcon, iconBox: [28, 92, 78], digitBox: [1, 0] },
 ];
 
-export function OrderView({ current, orders, now, onSelect }: {
+export function OrderView({ current, orders, now, restaurantName, onSelect }: {
   current: TabletOrder;
   /** Commandes encore affichées, dans l'ordre d'arrivée (current comprise) */
   orders: TabletOrder[];
   now: number;
+  /** Enseigne du point de vente, reçue à la connexion */
+  restaurantName?: string;
   onSelect: (id: number) => void;
 }) {
   const hasQueue = orders.length > 1;
@@ -48,7 +50,7 @@ export function OrderView({ current, orders, now, onSelect }: {
           className="absolute rotate-[15deg] text-brand-wine animate-in fade-in-0 zoom-in-90 duration-700"
           style={{ left: u(-10), top: u(51), width: u(700) }}
         />
-        <Ticket key={current.id} order={current} remaining={current.endsAt - now} />
+        <Ticket key={current.id} order={current} remaining={current.endsAt - now} restaurantName={restaurantName} />
       </div>
 
       {hasQueue && <OrderQueue current={current} orders={orders} now={now} onSelect={onSelect} />}
@@ -66,7 +68,7 @@ const TICKET_H = 491 * TICKET_SCALE;
 const DASHES_Y = 358 * TICKET_SCALE;
 const QR_SIZE = 318;
 
-function Ticket({ order, remaining }: { order: TabletOrder; remaining: number }) {
+function Ticket({ order, remaining, restaurantName }: { order: TabletOrder; remaining: number; restaurantName?: string }) {
   return (
     <div
       className="absolute rotate-[9deg] drop-shadow-[0_30px_40px_rgb(30_25_22/0.25)] animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-4 duration-500"
@@ -103,7 +105,12 @@ function Ticket({ order, remaining }: { order: TabletOrder; remaining: number })
           style={{ left: u(36), right: u(36), top: u(DASHES_Y + 38), bottom: u(36) }}
         >
           <dl className="flex flex-col" style={{ gap: u(14) }}>
-            {order.ref && <TicketField label="Commande" value={`n° ${order.ref}`} />}
+            {/* Avant l'événement outlet (ou avec une API qui ne l'envoie pas), le numéro de commande */}
+            {restaurantName ? (
+              <TicketField label="Enseigne" value={restaurantName} />
+            ) : (
+              order.ref && <TicketField label="Commande" value={`n° ${order.ref}`} />
+            )}
             <TicketField label="Date d'achat" value={formatDate(order.receivedAt)} />
           </dl>
           <dl className="text-right">

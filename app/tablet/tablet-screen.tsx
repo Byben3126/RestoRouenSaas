@@ -19,7 +19,7 @@ export default function TabletScreen() {
   const token = useTabletToken();
   const [orders, setOrders]         = useState<TabletOrder[]>([]);
   const [selectedId, setSelectedId] = useState<number>();
-  const status = useTabletSocket(token, (payload) => setOrders((prev) => addOrder(prev, payload, Date.now())));
+  const { status, outlet } = useTabletSocket(token, (payload) => setOrders((prev) => addOrder(prev, payload, Date.now())));
   const now = useNow(1000);
   useWakeLock();
 
@@ -29,7 +29,17 @@ export default function TabletScreen() {
 
   let content: React.ReactNode;
   if (!token || status === "rejected") content = <SetupMessage rejected={!!token} />;
-  else if (current) content = <OrderView current={current} orders={active} now={now} onSelect={setSelectedId} />;
+  else if (current) {
+    content = (
+      <OrderView
+        current={current}
+        orders={active}
+        now={now}
+        restaurantName={outlet?.restaurantName}
+        onSelect={setSelectedId}
+      />
+    );
+  }
   else content = <IdleView />;
 
   return (
