@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import Image from "next/image";
 import { headers } from "next/headers";
 import { Clock, QrCode } from "lucide-react";
 
-import { WarmBackground } from "@/components/brand/warm-background";
+import { poppins } from "@/components/brand/poppins";
+import { cn } from "@/lib/utils";
+import appIcon from "../tablet/assets/app-icon.png";
+import { PosterComet, PosterSpiral } from "../tablet/poster-shapes";
 import { ClaimFlow, type Platform } from "./claim-flow";
 
 export const metadata: Metadata = {
@@ -11,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2a1a10",
+  themeColor: "#efe9d3",
 };
 
 /**
@@ -35,7 +39,7 @@ export default async function ClaimPage({ searchParams }: {
       <ClaimMessage
         icon={<QrCode className="size-8" />}
         title="Lien invalide"
-        text="Ce lien ne permet pas de récupérer de points. Scannez à nouveau le QR code affiché sur la tablette du restaurant."
+        text="Ce lien ne permet pas de récupérer de points. Scanne à nouveau le QR code affiché sur la tablette du restaurant."
       />
     );
   } else if (tokenState.status === "expired") {
@@ -43,7 +47,7 @@ export default async function ClaimPage({ searchParams }: {
       <ClaimMessage
         icon={<Clock className="size-8" />}
         title="QR code expiré"
-        text="Ce QR code n'est plus valable. Demandez au restaurant de l'afficher à nouveau."
+        text="Ce QR code n'est plus valable. Demande au restaurant de l'afficher à nouveau."
       />
     );
   } else {
@@ -61,24 +65,37 @@ export default async function ClaimPage({ searchParams }: {
   }
 
   return (
-    <main className="relative min-h-dvh w-full overflow-hidden text-white">
-      <WarmBackground />
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-8 pb-10">
-        <p className="text-center text-sm font-semibold tracking-[0.2em] text-white/70 uppercase">RestoRouen</p>
+    <main className={cn(poppins.className, "relative min-h-dvh w-full overflow-hidden bg-brand-cream text-brand-ink")}>
+      <ClaimBackground />
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <header className="flex items-center gap-2.5">
+          <Image src={appIcon} alt="" sizes="32px" className="size-8 rounded-[22%]" priority />
+          <span className="text-base font-medium tracking-[-0.02em]">Resto Rouen</span>
+        </header>
         {content}
       </div>
     </main>
   );
 }
 
+/** Formes sable des affiches, dans les coins */
+function ClaimBackground() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden text-brand-sand">
+      <PosterComet viewBox="0 0 240 314" className="absolute -right-6 -top-10 w-40" />
+      <PosterSpiral className="absolute -bottom-20 -left-24 w-64 rotate-[100deg]" />
+    </div>
+  );
+}
+
 function ClaimMessage({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-      <span className="flex size-16 items-center justify-center rounded-3xl bg-white/10 text-white/80 ring-1 ring-white/15">
+      <span className="flex size-16 items-center justify-center rounded-3xl border border-brand-ink/10 bg-white text-brand-wine">
         {icon}
       </span>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-      <p className="text-pretty text-base text-white/70">{text}</p>
+      <h1 className="text-[32px] font-medium leading-tight tracking-[-0.02em]">{title}</h1>
+      <p className="text-pretty text-base text-brand-ink/70">{text}</p>
     </div>
   );
 }

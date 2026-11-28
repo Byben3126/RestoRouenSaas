@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
 
-// Texte de la charte Resto Rouen (les titres restent en Geist, voir tablet-views)
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+import { poppins } from "@/components/brand/poppins";
 
 export const metadata: Metadata = {
   title: "Tablette",
