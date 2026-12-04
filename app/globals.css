@@ -132,4 +132,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Page /claim sur téléphone : le body se voit au rebond du scroll et autour des barres du
+     navigateur, il prend le crème de la page (sinon bandes blanches) */
+  body:has(main[data-page="claim"]) {
+    @apply bg-brand-cream;
+  }
 }

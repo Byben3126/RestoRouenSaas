@@ -86,7 +86,7 @@ export default async function ClaimPage({ searchParams }: {
   }
 
   return (
-    <main className={cn(poppins.className, "relative min-h-dvh w-full overflow-hidden bg-brand-cream text-brand-ink")}>
+    <main data-page="claim" className={cn(poppins.className, "relative min-h-dvh w-full overflow-hidden bg-brand-cream text-brand-ink")}>
       <ClaimBackground />
       <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <header className="flex items-center gap-2.5">
