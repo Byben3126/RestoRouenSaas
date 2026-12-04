@@ -1,0 +1,15 @@
+# Saas sur le serveur de dev, derrière nginx (app.rr-v2.clement-guilloux.fr -> 127.0.0.1:3008).
+#   docker compose -f compose.deploy.yml up -d --build
+# Le .env du serveur (hors git) donne NEXT_PUBLIC_API_URL au build et le reste à l'exécution.
+services:
+  saas:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+    image: restorouen-saas:latest
+    container_name: saas
+    restart: always
+    env_file: .env
+    ports:
+      - '127.0.0.1:3008:3000'
