@@ -9,6 +9,7 @@ import { Form } from "@/components/ui/form";
 import { useMe } from "@/features/user/hooks";
 import { useMyRestaurant } from "@/features/restaurant/hooks";
 import { useCreateMyRestaurant, useUpdateMyRestaurant } from "@/features/restaurant/hooks";
+import { useCreateOutlet, useUpdateOutlet } from "@/features/restaurant/outlet-hooks";
 import { useCreateCheckoutSession } from "@/features/subscription/hooks";
 
 import { onboardingSchema, type OnboardingValues } from "./_components/onboarding.schema";
@@ -23,7 +24,11 @@ export default function OnboardingPage() {
   const { data: restaurant, isLoading: restaurantLoading } = useMyRestaurant();
   const createRestaurant = useCreateMyRestaurant();
   const updateRestaurant = useUpdateMyRestaurant();
+  const createOutlet = useCreateOutlet();
+  const updateOutlet = useUpdateOutlet();
   const createCheckout = useCreateCheckoutSession();
+  // La localisation est celle de l'établissement principal (le premier), pas du restaurant
+  const mainOutlet = restaurant?.outlets[0];
 
   const form = useForm<OnboardingValues>({
     resolver: zodResolver(onboardingSchema),
@@ -35,14 +40,14 @@ export default function OnboardingPage() {
     if (me?.isRestaurantOwner) {
       if (restaurant) {
         form.setValue("name", restaurant.name ?? "");
-        if (restaurant.latitude !== undefined) form.setValue("latitude", restaurant.latitude);
-        if (restaurant.longitude !== undefined) form.setValue("longitude", restaurant.longitude);
+        if (mainOutlet?.latitude !== undefined) form.setValue("latitude", mainOutlet.latitude);
+        if (mainOutlet?.longitude !== undefined) form.setValue("longitude", mainOutlet.longitude);
       }
       setStep(2);
     } else {
       setStep(1);
     }
-  }, [meLoading, restaurantLoading, me, restaurant, form]);
+  }, [meLoading, restaurantLoading, me, restaurant, mainOutlet, form]);
 
   async function goToPlans() {
     const valid = await form.trigger(["name", "latitude", "longitude"]);
@@ -52,9 +57,14 @@ export default function OnboardingPage() {
 
     try {
       if (me?.isRestaurantOwner) {
-        await updateRestaurant.mutateAsync({ name, latitude, longitude });
+        await updateRestaurant.mutateAsync({ name });
       } else {
-        await createRestaurant.mutateAsync({ name, latitude, longitude });
+        await createRestaurant.mutateAsync({ name });
+      }
+      if (mainOutlet) {
+        await updateOutlet.mutateAsync({ id: mainOutlet.id, latitude, longitude });
+      } else {
+        await createOutlet.mutateAsync({ name, latitude, longitude });
       }
       setStep(2);
     } catch {
@@ -76,7 +86,8 @@ export default function OnboardingPage() {
     }
   }
 
-  const isPendingStep1 = createRestaurant.isPending || updateRestaurant.isPending;
+  const isPendingStep1 =
+    createRestaurant.isPending || updateRestaurant.isPending || createOutlet.isPending || updateOutlet.isPending;
 
   if (step === null) return null;
 

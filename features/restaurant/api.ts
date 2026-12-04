@@ -4,11 +4,8 @@ import type { components } from '@/types/api.generated';
 type RestaurantDto = components['schemas']['RestaurantDto'];
 type UpdateRestaurantDto = components['schemas']['UpdateRestaurantDto'];
 
-export type CreateRestaurantPayload = {
-  name: string;
-  latitude: number;
-  longitude: number;
-};
+/** Le nom seulement : la localisation est celle des établissements (outlet-api) */
+export type CreateRestaurantPayload = components['schemas']['CreateRestaurantDto'];
 
 export async function createMyRestaurant(payload: CreateRestaurantPayload): Promise<RestaurantDto> {
   const { data } = await apiClient.post<RestaurantDto>('/restaurant', payload);
