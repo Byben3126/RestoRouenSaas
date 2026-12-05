@@ -28,7 +28,6 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<"form">) {
   const [error, setError] = useState<string | null>(null)
-  // Compte avec double authentification : la session ne s'ouvre qu'après le code
   const [twoFactorStep, setTwoFactorStep] = useState(false)
   const router = useRouter()
 
@@ -54,8 +53,8 @@ export function LoginForm({
     } else if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
       setTwoFactorStep(true)
     } else {
-      const role = (data?.user as { role?: string } | undefined)?.role
-      if (role === 'admin') {
+      const roles = (data?.user as { roles?: string[] } | undefined)?.roles ?? []
+      if (roles.includes('admin')) {
         window.location.assign(ADMIN_PANEL_URL)
       } else {
         router.push("/dashboard")
