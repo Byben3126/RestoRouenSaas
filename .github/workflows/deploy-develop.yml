@@ -1,0 +1,44 @@
+name: Deploy on develop push
+
+# Build et relance du Saas sur le serveur de dev (app.rr-v2.clement-guilloux.fr).
+# L'image est construite sur le serveur par compose.deploy.yml, avec le .env du serveur (hors git) :
+# un build qui échoue (erreur TypeScript…) laisse l'ancien conteneur en place.
+# Secrets du repo : SSH_HOST, SSH_USER, SSH_KEY.
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+# Un seul déploiement à la fois : un nouveau push attend la fin du précédent
+concurrency:
+  group: deploy-develop
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to development
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          # next build sur un seul CPU : compter plusieurs minutes
+          command_timeout: 30m
+          script: |
+            set -e
+            cd /home/ubuntu/projects/RestoRouenSaas
+            git fetch origin
+            git reset --hard origin/develop
+
+            # Le .env est maintenu à la main sur le serveur : ignoré par git, le reset ne le touche pas
+            test -f .env || { echo "Fichier .env absent du serveur : déploiement annulé"; exit 1; }
+
+            docker compose -f compose.deploy.yml up -d --build
+            # Images des builds précédents : sinon le disque se remplit à chaque déploiement
+            docker image prune -f
