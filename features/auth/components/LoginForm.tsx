@@ -17,16 +17,19 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 
-import { authClient } from "@/lib/auth-client"
+import { ADMIN_PANEL_URL, authClient } from "@/lib/auth-client"
 
 import { loginSchema, type LoginValues } from "../schema"
 import { GoogleButton } from "./GoogleButton"
+import { TwoFactorCodeForm } from "./TwoFactorCodeForm"
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
   const [error, setError] = useState<string | null>(null)
+  // Compte avec double authentification : la session ne s'ouvre qu'après le code
+  const [twoFactorStep, setTwoFactorStep] = useState(false)
   const router = useRouter()
 
   // 1. Initialisation du formulaire avec Zod
@@ -48,14 +51,31 @@ export function LoginForm({
     });
     if (error) {
       setError(error.message || "Identifiants incorrects");
+    } else if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+      setTwoFactorStep(true)
     } else {
       const role = (data?.user as { role?: string } | undefined)?.role
       if (role === 'admin') {
-        window.location.href = `${process.env.NEXT_PUBLIC_API_URL}/admin`
+        window.location.assign(ADMIN_PANEL_URL)
       } else {
         router.push("/dashboard")
       }
     }
+  }
+
+  if (twoFactorStep) {
+    return (
+      <div className={cn("flex flex-col gap-6", className)}>
+        <div className="flex flex-col items-center gap-1 text-center">
+          <h1 className="text-2xl font-bold">Double authentification</h1>
+          <p className="text-muted-foreground text-sm text-balance">
+            Saisissez le code affiché par votre application d&apos;authentification
+          </p>
+        </div>
+        {/* Seuls les admins activent la 2FA : le code ouvre le panel */}
+        <TwoFactorCodeForm onVerified={() => window.location.assign(ADMIN_PANEL_URL)} />
+      </div>
+    )
   }
 
   return (
