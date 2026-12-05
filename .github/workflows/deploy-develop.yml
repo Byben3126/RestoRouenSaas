@@ -3,7 +3,7 @@ name: Deploy on develop push
 # Build et relance du Saas sur le serveur de dev (app.rr-v2.clement-guilloux.fr).
 # L'image est construite sur le serveur par compose.deploy.yml, avec le .env du serveur (hors git) :
 # un build qui échoue (erreur TypeScript…) laisse l'ancien conteneur en place.
-# Secrets du repo : SSH_HOST, SSH_USER, SSH_KEY.
+# Secrets de l'environnement development : SSH_HOST, SSH_USER, SSH_KEY.
 
 on:
   push:
@@ -20,6 +20,8 @@ jobs:
   deploy:
     name: Deploy to development
     runs-on: ubuntu-latest
+    # Secrets SSH_* rangés dans l'environnement "development" du repo, comme pour l'API
+    environment: development
 
     steps:
       - name: Deploy over SSH
