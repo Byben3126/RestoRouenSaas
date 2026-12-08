@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Building2, ChevronRight, LogOut, ChevronDown } from "lucide-react";
+import { ChevronRight, LogOut, ChevronDown } from "lucide-react";
+import { IconHeartHandshake } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
 import { useMe } from "@/features/user/hooks";
@@ -38,9 +39,9 @@ export function OnboardingHeader({ step }: OnboardingHeaderProps) {
     <header className="flex items-center justify-between border-b px-8 py-4">
       <div className="flex items-center gap-2">
         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground">
-          <Building2 className="h-4 w-4 text-background" />
+          <IconHeartHandshake className="h-4 w-4 text-background" />
         </div>
-        <span className="text-sm font-semibold">HCR</span>
+        <span className="text-sm font-semibold">RestoRouen</span>
       </div>
 
       <div className="flex items-center gap-3 text-sm text-muted-foreground">

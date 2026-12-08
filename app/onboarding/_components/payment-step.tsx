@@ -193,7 +193,7 @@ export function PaymentStep({ planName, planPrice, isSubmitting, onBack, onConfi
           <Lock className="h-3.5 w-3.5 shrink-0" />
           <span>
             Vos données bancaires sont chiffrées et traitées directement par{" "}
-            <span className="font-medium text-foreground">Stripe</span>. HCR ne stocke jamais votre numéro de carte.
+            <span className="font-medium text-foreground">Stripe</span>. RestoRouen ne stocke jamais votre numéro de carte.
           </span>
         </div>
       </div>
